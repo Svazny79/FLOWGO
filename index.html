@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FlowGo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #fafafa;
+    }
+
+    .sidebar {
+      width: 220px;
+      height: 100vh;
+      position: fixed;
+      background: white;
+      border-right: 1px solid #ddd;
+      padding: 20px;
+    }
+
+    .sidebar h1 {
+      font-size: 24px;
+      margin-bottom: 30px;
+    }
+
+    .sidebar a {
+      display: block;
+      margin: 15px 0;
+      text-decoration: none;
+      color: black;
+      font-weight: bold;
+    }
+
+    .main {
+      margin-left: 240px;
+      padding: 20px;
+      max-width: 600px;
+    }
+
+    .stories {
+      display: flex;
+      overflow-x: auto;
+      gap: 15px;
+      padding: 10px 0;
+      background: white;
+      border: 1px solid #ddd;
+      margin-bottom: 20px;
+    }
+
+    .story {
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .story img {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 2px solid hotpink;
+    }
+
+    .post {
+      background: white;
+      border: 1px solid #ddd;
+      margin-bottom: 20px;
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      padding: 10px;
+    }
+
+    .post-header img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      margin-right: 10px;
+    }
+
+    .post img {
+      width: 100%;
+    }
+
+    .post-actions {
+      padding: 10px;
+    }
+
+    .post-actions button {
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 18px;
+      margin-right: 10px;
+    }
+
+    .caption {
+      padding: 0 10px 10px;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="sidebar">
+    <h1>FlowGo</h1>
+    <a href="#">Home</a>
+    <a href="#">Search</a>
+    <a href="#">Reels</a>
+    <a href="#">Messages</a>
+    <a href="#">Profile</a>
+  </div>
+
+  <div class="main">
+
+    <!-- STORIES -->
+    <div class="stories">
+      <div class="story">
+        <img src="https://picsum.photos/100?1">
+        <div>alex</div>
+      </div>
+      <div class="story">
+        <img src="https://picsum.photos/100?2">
+        <div>jordan</div>
+      </div>
+      <div class="story">
+        <img src="https://picsum.photos/100?3">
+        <div>mike</div>
+      </div>
+      <div class="story">
+        <img src="https://picsum.photos/100?4">
+        <div>sarah</div>
+      </div>
+    </div>
+
+    <!-- POST 1 -->
+    <div class="post">
+      <div class="post-header">
+        <img src="https://picsum.photos/50?5">
+        <strong>alex</strong>
+      </div>
+      <img src="https://picsum.photos/600?6">
+      <div class="post-actions">
+        <button onclick="like(this)">❤️</button>
+        <button>💬</button>
+        <button>📤</button>
+      </div>
+      <div class="caption"><strong>alex</strong> enjoying the day 🌞</div>
+    </div>
+
+    <!-- POST 2 -->
+    <div class="post">
+      <div class="post-header">
+        <img src="https://picsum.photos/50?7">
+        <strong>sarah</strong>
+      </div>
+      <img src="https://picsum.photos/600?8">
+      <div class="post-actions">
+        <button onclick="like(this)">❤️</button>
+        <button>💬</button>
+        <button>📤</button>
+      </div>
+      <div class="caption"><strong>sarah</strong> vibes ✨</div>
+    </div>
+
+  </div>
+
+  <script>
+    function like(btn) {
+      if (btn.style.color === 'red') {
+        btn.style.color = 'black';
+      } else {
+        btn.style.color = 'red';
+      }
+    }
+  </script>
+
+</body>
+</html>
