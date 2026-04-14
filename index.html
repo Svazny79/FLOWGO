@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>FlowGo Ultimate</title>
+<title>FlowGo Ultimate++</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
 body{margin:0;font-family:Arial;background:#fafafa}
@@ -15,11 +15,12 @@ body{margin:0;font-family:Arial;background:#fafafa}
 input{padding:8px;margin:5px 0;width:100%}
 button{cursor:pointer;padding:6px 10px;margin-top:5px}
 
-.post{background:white;border:1px solid #ddd;margin-top:20px}
-.post img{width:100%}
+.post{background:white;border:1px solid #ddd;margin-top:20px;padding:10px}
+.post img, .post video{width:100%;border-radius:8px}
 
 .profile-header{display:flex;align-items:center;gap:20px}
 .profile-header img{width:80px;height:80px;border-radius:50%}
+.small-pfp{width:30px;height:30px;border-radius:50%;vertical-align:middle;margin-right:5px}
 </style>
 </head>
 <body>
@@ -34,34 +35,31 @@ button{cursor:pointer;padding:6px 10px;margin-top:5px}
 
 <div class="main">
 
-<!-- HOME -->
 <div id="home">
   <h2>Feed</h2>
   <div id="feed"></div>
 </div>
 
-<!-- PROFILE -->
 <div id="profile" class="hidden">
   <div class="profile-header">
-    <img id="profilePic" src="https://picsum.photos/100">
+    <img id="profilePic">
     <div>
       <h2 id="usernameDisplay"></h2>
       <p id="bioDisplay"></p>
+      <input type="file" onchange="uploadPFP(event)">
     </div>
   </div>
   <h3>Your Posts</h3>
   <div id="myPosts"></div>
 </div>
 
-<!-- CREATE POST -->
 <div id="createPost" class="hidden">
   <h2>Create Post</h2>
-  <input id="postImg" placeholder="Image URL">
+  <input id="postUrl" placeholder="Image or Video URL">
   <input id="postCaption" placeholder="Caption">
   <button onclick="createPost()">Post</button>
 </div>
 
-<!-- AUTH -->
 <div id="auth" class="hidden">
   <h2>Create / Switch Account</h2>
   <input id="username" placeholder="Username">
@@ -75,6 +73,10 @@ button{cursor:pointer;padding:6px 10px;margin-top:5px}
 
 <script>
 let currentUser=null;
+
+function randomPFP(){
+  return `https://i.pravatar.cc/150?img=${Math.floor(Math.random()*70)}`;
+}
 
 function showPage(p){
 ['home','profile','createPost','auth'].forEach(id=>{
@@ -90,7 +92,7 @@ let username=document.getElementById('username').value;
 let bio=document.getElementById('bio').value;
 if(!username) return alert('enter username');
 let users=JSON.parse(localStorage.getItem('flowgoUsers'))||[];
-users.push({username,bio});
+users.push({username,bio,pfp:randomPFP()});
 localStorage.setItem('flowgoUsers',JSON.stringify(users));
 loadAccounts();
 }
@@ -101,7 +103,7 @@ let c=document.getElementById('accounts');
 c.innerHTML='';
 users.forEach((u,i)=>{
  let b=document.createElement('button');
- b.textContent=u.username;
+ b.innerHTML=`<img class='small-pfp' src='${u.pfp}'>${u.username}`;
  b.onclick=()=>login(i);
  c.appendChild(b);
 });
@@ -118,12 +120,29 @@ function loadCurrent(){
 currentUser=JSON.parse(localStorage.getItem('currentUser'));
 }
 
+function uploadPFP(e){
+let file=e.target.files[0];
+if(!file) return;
+let reader=new FileReader();
+reader.onload=function(){
+ currentUser.pfp=reader.result;
+ let users=JSON.parse(localStorage.getItem('flowgoUsers'))||[];
+ let index=users.findIndex(u=>u.username===currentUser.username);
+ users[index]=currentUser;
+ localStorage.setItem('flowgoUsers',JSON.stringify(users));
+ localStorage.setItem('currentUser',JSON.stringify(currentUser));
+ renderProfile();
+ renderFeed();
+}
+reader.readAsDataURL(file);
+}
+
 function createPost(){
 if(!currentUser) return alert('login first');
-let img=document.getElementById('postImg').value;
+let url=document.getElementById('postUrl').value;
 let cap=document.getElementById('postCaption').value;
 let posts=JSON.parse(localStorage.getItem('flowgoPosts'))||[];
-posts.unshift({user:currentUser.username,img,cap,likes:0});
+posts.unshift({user:currentUser.username,pfp:currentUser.pfp,url,cap,likes:0,comments:[]});
 localStorage.setItem('flowgoPosts',JSON.stringify(posts));
 showPage('home');
 }
@@ -132,11 +151,30 @@ function renderFeed(){
 let feed=document.getElementById('feed');
 feed.innerHTML='';
 let posts=JSON.parse(localStorage.getItem('flowgoPosts'))||[];
+
+if(posts.length===0){
+ posts=[
+  {user:'alex',pfp:randomPFP(),url:'https://picsum.photos/600?1',cap:'first post',likes:2,comments:[]},
+  {user:'sarah',pfp:randomPFP(),url:'https://www.w3schools.com/html/mov_bbb.mp4',cap:'video post',likes:5,comments:[]}
+ ];
+ localStorage.setItem('flowgoPosts',JSON.stringify(posts));
+}
+
 posts.forEach((p,i)=>{
  let d=document.createElement('div');
  d.className='post';
- d.innerHTML=`<b>${p.user}</b><img src="${p.img}"><br>${p.cap}<br>
- <button onclick="likePost(${i})">❤️ ${p.likes}</button>`;
+ let media=p.url.includes('.mp4')
+  ? `<video controls src="${p.url}"></video>`
+  : `<img src="${p.url}">`;
+
+ d.innerHTML=`<img class='small-pfp' src='${p.pfp}'> <b>${p.user}</b><br>
+ ${media}
+ <p>${p.cap}</p>
+ <button onclick="likePost(${i})">❤️ ${p.likes}</button>
+ <button onclick="showComments(${i})">💬</button>
+ <div id="comments-${i}" class="hidden"></div>
+ <input placeholder="comment..." id="input-${i}">
+ <button onclick="addComment(${i})">Post</button>`;
  feed.appendChild(d);
 });
 }
@@ -148,17 +186,48 @@ localStorage.setItem('flowgoPosts',JSON.stringify(posts));
 renderFeed();
 }
 
+function showComments(i){
+let box=document.getElementById(`comments-${i}`);
+box.classList.toggle('hidden');
+renderComments(i);
+}
+
+function renderComments(i){
+let posts=JSON.parse(localStorage.getItem('flowgoPosts'))||[];
+let box=document.getElementById(`comments-${i}`);
+box.innerHTML='';
+posts[i].comments.forEach(c=>{
+ let p=document.createElement('div');
+ p.textContent=c;
+ box.appendChild(p);
+});
+}
+
+function addComment(i){
+let input=document.getElementById(`input-${i}`);
+let posts=JSON.parse(localStorage.getItem('flowgoPosts'))||[];
+if(input.value.trim()==='') return;
+posts[i].comments.push(input.value);
+localStorage.setItem('flowgoPosts',JSON.stringify(posts));
+input.value='';
+renderFeed();
+}
+
 function renderProfile(){
 if(!currentUser) return;
 document.getElementById('usernameDisplay').textContent=currentUser.username;
 document.getElementById('bioDisplay').textContent=currentUser.bio;
+document.getElementById('profilePic').src=currentUser.pfp;
 let my=document.getElementById('myPosts');
 my.innerHTML='';
 let posts=JSON.parse(localStorage.getItem('flowgoPosts'))||[];
 posts.filter(p=>p.user===currentUser.username).forEach(p=>{
  let d=document.createElement('div');
  d.className='post';
- d.innerHTML=`<img src="${p.img}"><br>${p.cap}`;
+ let media=p.url.includes('.mp4')
+  ? `<video controls src="${p.url}"></video>`
+  : `<img src="${p.url}">`;
+ d.innerHTML=`${media}<p>${p.cap}</p>`;
  my.appendChild(d);
 });
 }
